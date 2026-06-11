@@ -1,0 +1,31 @@
+# Ryan_ISA
+# File: .gitignore
+# Author: Ryan Cleary
+# Copyright (c) 2026 Ryan Cleary
+# License: MIT; see LICENSE.
+#
+# Purpose:
+#   Ignore local editor files, Python caches, logs, simulator outputs, and generated build artifacts.
+
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Local/document drafts
+*.docx
+
+# Generated verification output
+logs/
+obj_dir/
+
+# Generated example artifacts
+program.bin
+program.hex
+program.lst
+
+# Common simulator/build byproducts
+*.vcd
+*.fst
+*.jou
+*.log
+*.tmp
