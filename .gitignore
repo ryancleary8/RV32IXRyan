@@ -14,6 +14,10 @@ __pycache__/
 # Local/document drafts
 *.docx
 
+# Internal handoff/docs
+/NEXT_PROMPT.txt
+/docs/
+
 # Generated verification output
 logs/
 obj_dir/
