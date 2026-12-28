@@ -33,7 +33,7 @@ module tb_regfile;
     .rd2(rd2)
   );
 
-  always #5 clk = ~clk;
+  initial forever #5 clk = ~clk;
 
   task automatic check(input string name, input logic [31:0] got, input logic [31:0] expected);
     if (got !== expected) begin

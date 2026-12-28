@@ -33,7 +33,7 @@ module tb_div_unit;
     .div_by_zero(div_by_zero)
   );
 
-  always #5 clk = ~clk;
+  initial forever #5 clk = ~clk;
 
   task automatic reset_dut;
     begin

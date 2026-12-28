@@ -24,7 +24,7 @@ module tb_cpu_top;
     .rst_n(rst_n)
   );
 
-  always #5 clk = ~clk;
+  initial forever #5 clk = ~clk;
 
   task automatic check_reg(input string name, input int reg_idx, input logic [31:0] expected);
     logic [31:0] got;

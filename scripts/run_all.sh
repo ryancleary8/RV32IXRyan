@@ -16,5 +16,6 @@ scripts/build_example.sh
 scripts/run_tool_tests.sh
 scripts/run_lint.sh
 scripts/run_rtl_tests.sh
+scripts/run_random_tests.sh
 
 echo "PASS run_all: class deliverable verification complete"

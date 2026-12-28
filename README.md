@@ -51,7 +51,8 @@ scripts/run_all.sh
 ```
 
 That command rebuilds the public example artifacts, runs the Python toolchain
-tests, runs Verilator lint, and builds/runs the RTL testbenches.
+tests, runs Verilator lint, builds/runs the RTL testbenches, and compares the
+CPU with the Python emulator on random programs.
 
 ---
 
@@ -63,7 +64,7 @@ tests, runs Verilator lint, and builds/runs the RTL testbenches.
 | `MIN rd, rs1, rs2` | rd = (rs1 < rs2) ? rs1 : rs2 | 1 |
 | `MUL rd, rs1, rs2` | rd = rs1 × rs2 | 1 |
 | `SQUARE rd, rs1` | rd = rs1 × rs1 | 1 |
-| `DIV rd, rs1, rs2` | rd = rs1 ÷ rs2 | 32 |
+| `DIV rd, rs1, rs2` | rd = rs1 ÷ rs2 | 35 (2 when dividing by zero) |
 | `DOT rd, rs1, rs2` | dot-product of 4×int8 packed vectors | 1 |
 
 The XRyan extension uses RISC-V custom opcode space. `CUSTOM0` is used for the
@@ -146,12 +147,17 @@ scripts/run_lint.sh
 
 # Assemble tb/cpu_smoke.s, then build and run all Verilator RTL testbenches.
 scripts/run_rtl_tests.sh
+
+# Run 30 random programs on the RTL CPU and the Python emulator, comparing the
+# PC, registers, and next PC after every instruction.
+scripts/run_random_tests.sh
 ```
 
 Expected final lines from a passing full run:
 
 ```text
 PASS rtl_tests: all RTL testbenches passed
+PASS random_tests: 30 programs, 25881 instructions, 45 instruction types, 0 mismatches
 PASS run_all: class deliverable verification complete
 ```
 
@@ -166,11 +172,19 @@ written under `obj_dir/`.
 | `scripts/run_tool_tests.sh` | Python tools handle custom encodings, disassembly, emulation, branching, memory, and hex/binary round trips. |
 | `scripts/run_lint.sh` | Verilator accepts the RTL modules with the documented warning policy. |
 | `scripts/run_rtl_tests.sh` | Verilator testbenches pass for `alu`, `div_unit`, `regfile`, `data_mem`, `instr_mem`, `decoder`, and `cpu_top`. |
+| `scripts/run_random_tests.sh` | The RTL CPU matches the Python emulator on random programs covering every supported instruction except `ecall`. |
 
 The integrated CPU test in `tb/tb_cpu_top.sv` runs the assembled program from
 `tb/cpu_smoke.s`. That smoke program verifies load, store, add, sub, signed and
 unsigned byte loads, branch behavior, XRyan `max`, `min`, `mul`, `square`,
 `dot`, and multi-cycle `div`.
+
+The random test uses fixed seeds, so results are repeatable. A failure prints the
+first wrong instruction and a command to rerun that program. To test more:
+
+```bash
+scripts/run_random_tests.sh --first-seed 1000 --programs 200
+```
 
 ### Changing The Programs Being Run
 
@@ -245,6 +259,7 @@ rv32i_xryan/
 │   ├── tb_decoder.sv       Decoder/control-signal tests
 │   ├── tb_div_unit.sv      Directed divider tests
 │   ├── tb_instr_mem.sv     Instruction memory readmemh tests
+│   ├── tb_lockstep.sv      CPU trace for the random tests
 │   └── tb_regfile.sv       Register file tests
 ├── asm/
 │   ├── programs/           Example assembly programs
@@ -255,6 +270,7 @@ rv32i_xryan/
 │   ├── run_tool_tests.sh   Python toolchain tests
 │   ├── run_lint.sh         Verilator lint
 │   ├── run_rtl_tests.sh    RTL testbenches
+│   ├── run_random_tests.*  Random CPU-versus-emulator comparison
 │   └── run_all.sh          Full class-deliverable check
 └── docs/
     └── verification_summary.md

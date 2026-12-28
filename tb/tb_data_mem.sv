@@ -33,7 +33,7 @@ module tb_data_mem;
     .rdata(rdata)
   );
 
-  always #5 clk = ~clk;
+  initial forever #5 clk = ~clk;
 
   task automatic check(input string name, input logic [31:0] expected);
     #1;
